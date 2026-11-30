@@ -77,6 +77,8 @@ bool Game::init()
 	if (!SDL_InitSubSystem(SDL_INIT_AUDIO))
 		SDL_Log("Audio unavailalbe: %s", SDL_GetError());
 
+	//SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "debug", resourcePath)
+
 	loadSound(sndFlick, RESOURCES_PATH "sndFlick.wav", 0.8f);
 	loadSound(sndHit, RESOURCES_PATH "sndHit.wav", 0.8f);
 	loadSound(sndBite, RESOURCES_PATH "sndBite.wav", 0.9f);
