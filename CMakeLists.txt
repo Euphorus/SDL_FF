@@ -10,7 +10,7 @@ set(SDL_STATIC ON CACHE BOOL "" FORCE)
 
 #prefer static SDL3_image
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
-set(SDLIMAGE_VENDORED OFF CACHE BOOl "" FORCE)
+set(SDLIMAGE_VENDORED OFF CACHE BOOL "" FORCE)
 
 
 add_subdirectory(thirdparty/SDL3-3.4.20)
@@ -18,18 +18,35 @@ add_subdirectory(thirdparty/SDL3_image-3.4.8)
 
 
 add_executable(FingerFlicks "src/main.cpp" "src/config.h" "src/player.h" "src/player.cpp" "src/draw.h" "src/draw.cpp" "src/effects.h" "src/effects.cpp" "src/enemy.h" "src/enemy.cpp" "src/game.h" "src/game.cpp"  "src/assets.h" "src/assets.cpp")
-set_target_properties(${CMAKE_PROJECT_NAME} PROPERTIES WIN32_EXECUTABLE $<CONFIG:Release>)
+
+option(PRODUCTION_BUILD "Build for shipping to players" OFF)
 
 if(PRODUCTION_BUILD)
-	#SETUP the assets_path macro to be in the root folder of your exe
-	target_compile_definitions("${CMAKE_PROJECT_NAME}" PUBLIC RESOURCES_PATH="./resources/")
-	target_compile_definitions("${CMAKE_PROJECT_NAME}" PUBLIC PRODUCTION_BUILD=1)
-	target_compile_definitions("${CMAKE_PROJECT_NAME}" PUBLIC DEVELOPMENT_BUILD=0)
+	#assets are looked up next to the exe
+	target_compile_definitions(${CMAKE_PROJECT_NAME} PUBLIC RESOURCES_PATH="resources/")
+	target_compile_definitions(${CMAKE_PROJECT_NAME} PUBLIC PRODUCTION_BUILD=1)
+	target_compile_definitions(${CMAKE_PROJECT_NAME} PUBLIC DEVELOPMENT_BUILD=0)
+
+	#no console window
+	if(WIN32)
+		set_target_properties(${CMAKE_PROJECT_NAME} PROPERTIES WIN32_EXECUTABLE TRUE)
+	
+	endif()
+
+	#copy the resources folder next to the exe on every build_command
+	add_custom_target(copy_resource ALL
+		COMMAND ${CMAKE_COMMAND} -E copy_directory
+		        ${CMAKE_CURRENT_SOURCE_DIR}/resources
+				$<TARGET_FILE_DIR:${CMAKE_PROJECT_NAME}>/resources)
+	add_dependencies(${CMAKE_PROJECT_NAME} copy_resources)
+
 else()
-	#this is useful to get an ASSETS_PATH in your IDE during development
-	target_compile_definitions("${CMAKE_PROJECT_NAME}" PUBLIC RESOURCES_PATH="${CMAKE_CURRENT_SOURCE_DIR}/resources/")
-	target_compile_definitions("${CMAKE_PROJECT_NAME}" PUBLIC PRODUCTION_BUILD=0)
-	target_compile_definitions("${CMAKE_PROJECT_NAME}" PUBLIC DEVELOPMENT_BUILD=1)
+
+	#development: use your project folder directly
+	target_compile_definitions(${CMAKE_PROJECT_NAME} PUBLIC RESOURCES_PATH="${CMAKE_CURRENT_SOURCE_DIR}/resources/")
+	target_compile_definitions(${CMAKE_PROJECT_NAME} PUBLIC PRODUCTION_BUILD=0)
+	target_compile_definitions(${CMAKE_PROJECT_NAME} PUBLIC DEVELOPMENT_BUILD=1)
+
 endif()
 
 target_link_libraries("${CMAKE_PROJECT_NAME}" PRIVATE SDL3::SDL3 SDL3_image::SDL3_image)
