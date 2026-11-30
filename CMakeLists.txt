@@ -22,7 +22,7 @@ set_target_properties(${CMAKE_PROJECT_NAME} PROPERTIES WIN32_EXECUTABLE $<CONFIG
 
 if(PRODUCTION_BUILD)
 	#SETUP the assets_path macro to be in the root folder of your exe
-	target_compile_definitions("${CMAKE_PROJECT_NAME}" PUBLIC RESOURCES_PATH="./resources/")
+	target_compile_definitions("${CMAKE_PROJECT_NAME}" PUBLIC RESOURCES_PATH="resources/")
 	target_compile_definitions("${CMAKE_PROJECT_NAME}" PUBLIC PRODUCTION_BUILD=1)
 	target_compile_definitions("${CMAKE_PROJECT_NAME}" PUBLIC DEVELOPMENT_BUILD=0)
 else()

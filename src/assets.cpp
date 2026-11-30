@@ -3,15 +3,14 @@
 #include <string>
 #include <vector>
 
-std::string resourcePath(const std::string& file)
+std::string Assets::resourcePath(const std::string& file)
 {
-	//I need this 
 	const char* base = SDL_GetBasePath();
 	std::string besideExe = std::string(base ? base : "") + "resources/" + file;
 	if (SDL_GetPathInfo(besideExe.c_str(), nullptr))
 		return besideExe;
 
-	//fallback 
+	//fallback
 	return std::string(RESOURCES_PATH) + file;
 }
 

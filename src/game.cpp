@@ -2,6 +2,18 @@
 #include "draw.h"
 #include <algorithm>
 
+std::string resourcePath(const std::string& file)
+{
+	//I need this 
+	const char* base = SDL_GetBasePath();
+	std::string besideExe = std::string(base ? base : "") + "resources/" + file;
+	if (SDL_GetPathInfo(besideExe.c_str(), nullptr))
+		return besideExe;
+
+	//fallback 
+	return std::string(RESOURCES_PATH) + file;
+}
+
 static bool loadSound(Sound& s, std::string filepath, float gain)
 {
 	SDL_AudioSpec spec;
@@ -79,11 +91,11 @@ bool Game::init()
 
 	//SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "debug", resourcePath)
 
-	loadSound(sndFlick, RESOURCES_PATH "sndFlick.wav", 0.8f);
-	loadSound(sndHit, RESOURCES_PATH "sndHit.wav", 0.8f);
-	loadSound(sndBite, RESOURCES_PATH "sndBite.wav", 0.9f);
-	loadSound(sndGameOver, RESOURCES_PATH "sndGameOver.wav", 0.9f);
-	loadSound(bgMusic, RESOURCES_PATH "bgMusic.wav", 0.4f);
+	loadSound(sndFlick, resourcePath("sndFlick.wav"), 0.8f);
+	loadSound(sndHit, resourcePath("sndHit.wav"), 0.8f);
+	loadSound(sndBite, resourcePath("sndBite.wav"), 0.9f);
+	loadSound(sndGameOver, resourcePath("sndGameOver.wav"), 0.9f);
+	loadSound(bgMusic, resourcePath("bgMusic.wav"), 0.4f);
 
 	return true;
 }
